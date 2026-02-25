@@ -262,7 +262,11 @@ class MastodonStreamListener(StreamListener):
             self.receivedHeartbeat = True
 
     def on_abort(self, status_code):
-        logging.warning('Listener got error, status code: {}'.format(status_code))
+        args = getattr(status_code, 'args', ())
+        if len(args) >= 2 and args[0] == 'Missing field' and args[1] == 'event':
+            logging.debug('Listener got missing event field (harmless): {}'.format(status_code))
+        else:
+            logging.warning('Listener got error, status code: {}'.format(status_code))
         self.stream_with_reconnection()
 
 logging.info('Init Listener:')
