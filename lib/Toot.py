@@ -227,7 +227,9 @@ class Toot(object):
         return [u.split(to, 1)[1] for u in matching_links]
 
     def hasLinkTo(self, to = f"{tootsFetchSettings['link']}/@"):
-        return len(self.getPathOfLinksTo(to)) > 0
+        paths = self.getPathOfLinksTo(to)
+        # Only accept links that contain "/map?" (i.e., have map settings/query params)
+        return any('/map?' in path for path in paths)
 
     def getUrl(self):
         if 'url' in self.data:
