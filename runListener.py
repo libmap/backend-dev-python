@@ -239,7 +239,14 @@ class MastodonStreamListener(StreamListener):
             self.receivedHeartbeat = True
 
     def on_abort(self, status_code):
-        logging.warning('[{}] Listener got error, status code: {}'.format(self.name, status_code))
+        # Empty keepalive events are already filtered out in _dispatch, but
+        # keep missing-event errors at DEBUG in case a server sends other
+        # malformed keepalives.
+        args = getattr(status_code, 'args', ())
+        if len(args) >= 2 and args[0] == 'Missing field' and args[1] == 'event':
+            logging.debug('[{}] Listener got missing event field (harmless): {}'.format(self.name, status_code))
+        else:
+            logging.warning('[{}] Listener got error, status code: {}'.format(self.name, status_code))
         self.stream_with_reconnection()
 
 
